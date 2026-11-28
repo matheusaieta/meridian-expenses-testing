@@ -25,6 +25,14 @@ jobs:
       - name: Install Node Dependencies
         run: npm ci
 
+      - name: Run Security Tests
+        run: |
+          node server.js &
+          PID=$!
+          sleep 2
+          node --test tests/security.test.js
+          kill $PID || true
+
       # 1. Secret Scan: Scans repository files for exposed secrets via Trivy
       - name: Run Secret Scanner (Trivy)
         uses: aquasecurity/trivy-action@master
