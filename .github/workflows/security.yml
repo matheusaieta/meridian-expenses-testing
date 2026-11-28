@@ -30,7 +30,7 @@ jobs:
           node server.js &
           PID=$!
           sleep 2
-          node --test tests/security.test.js
+          node --test tests/custom.security.test.js
           kill $PID || true
 
       # 1. Secret Scan: Scans repository files for exposed secrets via Trivy
