@@ -1,0 +1,45 @@
+name: Automated Security Testing Gatekeeper
+
+on: [push, pull_request]
+
+jobs:
+  security-scans:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy Code From Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      # 1. SECRET DETECTION: Checks commits/files for exposed secrets or credentials
+      - name: Run Secret Scanner
+        uses: trufflesecurity/trufflehog@main
+        continue-on-error: true
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+
+      # 2. SUPPLY CHAIN SCAN (SCA): Checks Node dependencies/lockfile for known CVEs
+      - name: Run Dependency Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "table"
+          severity: "CRITICAL,HIGH"
+
+      # 3. STATIC ANALYSIS (SAST): Scans Node.js/Express codebase for security issues
+      - name: Run Code Analyzer (Semgrep)
+        run: |
+          pip install semgrep
+          semgrep scan --config=auto
