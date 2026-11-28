@@ -26,8 +26,6 @@ jobs:
         continue-on-error: true
         with:
           path: ./
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
 
       # 2. SUPPLY CHAIN SCAN (SCA): Checks Node dependencies/lockfile for known CVEs
       - name: Run Dependency Scanner
